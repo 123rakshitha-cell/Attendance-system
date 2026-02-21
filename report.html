@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Attendance Report</title>
+</head>
+<body>
+
+<h2>Attendance Percentage Report</h2>
+
+<table border="1" id="reportTable">
+    <tr>
+        <th>Student Name</th>
+        <th>Total Classes</th>
+        <th>Present</th>
+        <th>Absent</th>
+        <th>Percentage</th>
+    </tr>
+</table>
+
+<script>
+
+async function loadReport() {
+
+    const res = await fetch("/api/attendance");
+    const data = await res.json();
+
+    const studentMap = {};
+
+    data.forEach(record => {
+
+        const name = record.studentId?.name;
+
+        if (!name) return;
+
+        if (!studentMap[name]) {
+            studentMap[name] = {
+                total: 0,
+                present: 0,
+                absent: 0
+            };
+        }
+
+        studentMap[name].total++;
+
+        if (record.status === "Present") {
+            studentMap[name].present++;
+        } else {
+            studentMap[name].absent++;
+        }
+    });
+
+    const table = document.getElementById("reportTable");
+
+    for (let student in studentMap) {
+
+        const row = table.insertRow();
+
+        const total = studentMap[student].total;
+        const present = studentMap[student].present;
+        const absent = studentMap[student].absent;
+
+        const percentage = ((present / total) * 100).toFixed(2);
+
+        row.insertCell(0).innerText = student;
+        row.insertCell(1).innerText = total;
+        row.insertCell(2).innerText = present;
+        row.insertCell(3).innerText = absent;
+        row.insertCell(4).innerText = percentage + "%";
+    }
+}
+
+loadReport();
+
+</script>
+
+</body>
+</html>

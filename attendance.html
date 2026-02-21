@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Attendance List</title>
+</head>
+<body>
+
+<h2>Attendance Records</h2>
+
+<table border="1" id="attendanceTable">
+  <tr>
+    <th>Student Name</th>
+    <th>Subject</th>
+    <th>Status</th>
+    <th>Date</th>
+  </tr>
+</table>
+
+<script>
+async function loadAttendance() {
+  try {
+    const res = await fetch("/api/attendance");
+    const data = await res.json();
+
+    const table = document.getElementById("attendanceTable");
+
+    data.forEach(record => {
+      const row = table.insertRow();
+
+      row.insertCell(0).innerText = record.studentId?.name || record.employeeName || "N/A";
+      row.insertCell(1).innerText = record.subjectId?.subjectName || "-";
+      row.insertCell(2).innerText = record.status || "-";
+      row.insertCell(3).innerText = record.date 
+        ? new Date(record.date).toLocaleDateString() 
+        : "-";
+    });
+
+  } catch (error) {
+    console.log("Error loading attendance:", error);
+  }
+}
+
+loadAttendance();
+</script>
+
+</body>
+</html>
